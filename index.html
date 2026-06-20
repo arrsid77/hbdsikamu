@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎂 Birthday Quest – A Special Adventure</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       LOADING SCREEN
+       Shows briefly before the app begins, with spinner animation
+  ============================================================ -->
+  <div id="loading-screen" role="status" aria-label="Loading">
+    <div class="loader-inner">
+      <div class="loader-cake">🎂</div>
+      <p class="loader-text">Preparing your adventure…</p>
+      <div class="loader-bar-track">
+        <div class="loader-bar-fill" id="loader-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FLOATING BALLOONS – purely decorative background layer
+  ============================================================ -->
+  <div class="balloons" aria-hidden="true" id="balloons-container"></div>
+
+  <!-- ============================================================
+       CONFETTI CANVAS – drawn by JS on final reveal
+  ============================================================ -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============================================================
+       MUSIC PLAYER – fixed bottom-right corner
+  ============================================================ -->
+  <aside class="music-player" aria-label="Background music controls">
+    <span class="music-note" aria-hidden="true">♪</span>
+    <button id="btn-play"  class="music-btn" aria-label="Play music">▶</button>
+    <button id="btn-pause" class="music-btn" aria-label="Pause music" hidden>⏸</button>
+    <label class="sr-only" for="volume-slider">Volume</label>
+    <input  id="volume-slider" type="range" min="0" max="1" step="0.05"
+            value="0.4" class="volume-slider" aria-label="Volume" />
+    <!-- Actual audio element (src swappable by user) -->
+    <audio id="bg-music" loop>
+      <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg" />
+    </audio>
+  </aside>
+
+  <!-- ============================================================
+       PROGRESS BAR – sticks to top of viewport once quest starts
+  ============================================================ -->
+  <div class="progress-wrap" id="progress-wrap" aria-hidden="true">
+    <div class="progress-bar" id="progress-bar"></div>
+    <span class="progress-label" id="progress-label">0 / 3</span>
+  </div>
+
+  <!-- ============================================================
+       MAIN APP WRAPPER
+  ============================================================ -->
+  <main id="app">
+
+    <!-- ── SCREEN 1 ── Landing ──────────────────────────────── -->
+    <section class="screen active" id="screen-landing" aria-labelledby="landing-headline">
+      <div class="glass-card landing-card">
+        <div class="landing-emoji" aria-hidden="true">🎉</div>
+        <h1 id="landing-headline">A Special Birthday<br/>Adventure Awaits…</h1>
+        <p class="landing-sub">Answer three fun questions to unlock a heartfelt surprise.</p>
+        <button class="btn btn-primary pulse" id="btn-start">Start Quest ✨</button>
+      </div>
+    </section>
+
+    <!-- ── SCREEN 2 ── Questions (rendered dynamically by JS) ── -->
+    <section class="screen" id="screen-question" aria-live="polite">
+      <div class="glass-card question-card" id="question-card">
+        <p class="question-number" id="q-number">Question 1 of 3</p>
+        <h2 class="question-text" id="q-text"></h2>
+        <div class="choices" id="q-choices"></div>
+      </div>
+
+      <!-- Reward card revealed after each answer -->
+      <div class="glass-card reward-card hidden" id="reward-card" aria-live="assertive">
+        <div class="reward-badge" aria-hidden="true" id="reward-badge">🔓</div>
+        <h3 class="reward-title" id="reward-title"></h3>
+        <p  class="reward-msg"   id="reward-msg"></p>
+        <div class="reward-img-wrap">
+          <img class="reward-img" id="reward-img" src="" alt="" />
+        </div>
+        <button class="btn btn-secondary" id="btn-next">Next →</button>
+      </div>
+    </section>
+
+    <!-- ── SCREEN 3 ── Final Surprise ──────────────────────── -->
+    <section class="screen" id="screen-final" aria-labelledby="final-headline">
+      <div class="final-inner">
+
+        <!-- Big birthday headline -->
+        <h1 id="final-headline" class="final-title">Happy Birthday! 🎂</h1>
+
+        <!-- Typewriter message -->
+        <p class="typewriter-wrap">
+          <span class="typewriter" id="typewriter-text"></span><span class="cursor">|</span>
+        </p>
+
+        <!-- Friendship countdown -->
+        <div class="glass-card countdown-card">
+          <p class="countdown-label">You two have been friends for</p>
+          <div class="countdown-nums" id="countdown-nums">
+            <div class="count-block"><span id="cnt-years">--</span><small>years</small></div>
+            <div class="count-block"><span id="cnt-months">--</span><small>months</small></div>
+            <div class="count-block"><span id="cnt-days">--</span><small>days</small></div>
+          </div>
+        </div>
+
+        <!-- Photo gallery -->
+        <section class="gallery-section" aria-labelledby="gallery-heading">
+          <h2 id="gallery-heading" class="section-heading">Memory Lane 📸</h2>
+          <div class="gallery" id="gallery">
+            <!-- JS injects gallery items -->
+          </div>
+        </section>
+
+        <!-- Video CTA -->
+        <div class="video-section">
+          <h2 class="section-heading">A Little Surprise 🎬</h2>
+          <button class="btn btn-primary video-btn" id="btn-video">▶ Play Birthday Video</button>
+          <!-- Lightweight modal for the video -->
+          <div class="video-modal hidden" id="video-modal" role="dialog" aria-modal="true" aria-label="Birthday video">
+            <div class="video-modal-inner glass-card">
+              <button class="modal-close" id="btn-close-video" aria-label="Close video">✕</button>
+              <!-- Swap src with a real video URL or embed -->
+              <video controls width="100%" id="birthday-video" aria-label="Birthday video">
+                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+                Your browser does not support video.
+              </video>
+            </div>
+          </div>
+        </div>
+
+        <!-- Replay button -->
+        <button class="btn btn-outline replay-btn" id="btn-replay">↩ Start Over</button>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
